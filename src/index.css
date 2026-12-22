@@ -9,14 +9,14 @@
 :root {
   --paper: #faf6ee;
   --sheet: #fffdf7;
-  --ink: #2b2620;
-  --ink-soft: #6f6557;
+  --ink: #211b16;
+  --ink-soft: #594e41;
   --accent: #9a3b26;
   --accent-ink: #fff8f2;
   --line: #e5dcc9;
   --serif: Georgia, "Times New Roman", serif;
   --handwritten: "Belmonte Ballpoint", var(--serif);
-  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "DM Sans Variable", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -28,7 +28,6 @@ body {
   font-family: var(--sans);
 }
 
-h1 { font-family: var(--serif); }
 .cover h1, .paragraph, .byline, .fin { font-family: var(--handwritten); }
 
 .btn {
@@ -63,11 +62,11 @@ h1 { font-family: var(--serif); }
 
 /* ---------------- Builder ---------------- */
 .builder { max-width: 44rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
-.builder-head h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
+.builder-head h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 650; line-height: 1.15; margin: 0 0 0.75rem; }
 .lede { color: var(--ink-soft); line-height: 1.55; margin: 0 0 2.25rem; }
 
 .builder form { display: grid; gap: 1.1rem; }
-.builder label { display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.92rem; }
+.builder label { display: grid; gap: 0.4rem; font-weight: 600; }
 .builder input, .builder textarea {
   font: inherit;
   font-weight: 400;
@@ -78,7 +77,7 @@ h1 { font-family: var(--serif); }
   color: var(--ink);
   width: 100%;
 }
-.builder textarea { font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; resize: vertical; }
+.builder textarea { line-height: 1.6; resize: vertical; }
 .builder input:focus, .builder textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .actions.center { justify-content: center; }
@@ -97,19 +96,19 @@ h1 { font-family: var(--serif); }
   width: min(92vw, 42rem); margin: 0 auto; padding: 2rem 1rem;
 }
 .cover, .closing { text-align: center; }
-.cover h1 { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
-.byline { color: var(--ink-soft); margin: 0 0 1.75rem; }
+.cover, .closing, .reading { min-width: 0; overflow-wrap: anywhere; }
+.cover h1 { font-size: clamp(3rem, 7vw, 4.5rem); font-weight: 400; line-height: 1.2; margin: 0 0 0.75rem; }
+.byline { font-size: clamp(1.75rem, 4vw, 2.25rem); margin: 0 0 1.75rem; }
 .open-btn { font-size: 1.05rem; padding: 0.8rem 1.6rem; }
 .reading { width: 100%; }
 .counter { text-align: center; color: var(--ink-soft); letter-spacing: 0.15em; font-size: 0.8rem; margin: 0 0 1.5rem; }
 .paragraph {
-  font-size: clamp(1.35rem, 3.4vw, 1.9rem);
-  line-height: 1.65;
+  font-size: clamp(2.15rem, 5vw, 3rem);
+  line-height: 1.45;
   white-space: pre-wrap;
-  text-align: center;
   margin: 0;
 }
-.fin { font-size: 1.6rem; font-style: italic; margin: 0 0 0.5rem; }
+.fin { font-size: 2.5rem; margin: 0 0 0.5rem; }
 
 .fade { animation: fade-in 0.45s ease both; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
