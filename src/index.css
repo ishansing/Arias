@@ -2,13 +2,20 @@
    hangs off these so retuning the look later means editing just this block. */
 @font-face {
   font-family: "Belmonte Ballpoint";
-  src: url("../BelmonteBallpointTrial-Cursive.otf") format("opentype");
+  src: url("./assets/fonts/BelmonteBallpointTrial-Cursive.otf") format("opentype");
   font-display: swap;
 }
 
 @font-face {
   font-family: "Biro Script";
-  src: url("../Biro_Script_reduced.otf") format("opentype");
+  src: url("./assets/fonts/Biro_Script_reduced.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("./assets/fonts/DMSans-VariableFont_opsz,wght.ttf") format("truetype");
+  font-weight: 100 1000;
   font-display: swap;
 }
 
@@ -22,7 +29,7 @@
   --line: #e5dcc9;
   --serif: Georgia, "Times New Roman", serif;
   --handwritten: "Belmonte Ballpoint", var(--serif);
-  --ui-font: "Source Sans 3 Variable", system-ui, sans-serif;
+  --ui-font: "DM Sans", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
