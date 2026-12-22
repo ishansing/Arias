@@ -22,7 +22,7 @@
   --line: #e5dcc9;
   --serif: Georgia, "Times New Roman", serif;
   --handwritten: "Belmonte Ballpoint", var(--serif);
-  --ui-font: "Reenie Beanie", system-ui, sans-serif;
+  --ui-font: "Biro Script", system-ui, sans-serif;
 }
 
 @font-face {
@@ -137,7 +137,7 @@ body {
 .reading { width: 100%; }
 .counter { text-align: center; color: var(--ink-soft); letter-spacing: 0.15em; font-size: 1.125rem; margin: 0 0 1.5rem; }
 .paragraph {
-  font-family: "Biro Script", var(--serif);
+  font-family: "Reenie Beanie", var(--serif);
   font-size: clamp(2.15rem, 5vw, 3rem);
   line-height: 1.45;
   white-space: pre-wrap;
