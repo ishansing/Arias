@@ -1,5 +1,11 @@
 /* Design tokens — placeholder taste, to be discussed. Everything visual
    hangs off these so retuning the look later means editing just this block. */
+@font-face {
+  font-family: "Belmonte Ballpoint";
+  src: url("../BelmonteBallpointTrial-Cursive.otf") format("opentype");
+  font-display: swap;
+}
+
 :root {
   --paper: #faf6ee;
   --sheet: #fffdf7;
@@ -9,6 +15,7 @@
   --accent-ink: #fff8f2;
   --line: #e5dcc9;
   --serif: Georgia, "Times New Roman", serif;
+  --handwritten: "Belmonte Ballpoint", var(--serif);
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -21,7 +28,8 @@ body {
   font-family: var(--sans);
 }
 
-h1, .paragraph, .fin { font-family: var(--serif); }
+h1 { font-family: var(--serif); }
+.cover h1, .paragraph, .byline, .fin { font-family: var(--handwritten); }
 
 .btn {
   font: inherit;
@@ -90,7 +98,7 @@ h1, .paragraph, .fin { font-family: var(--serif); }
 }
 .cover, .closing { text-align: center; }
 .cover h1 { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
-.byline { font-family: var(--serif); font-style: italic; color: var(--ink-soft); margin: 0 0 1.75rem; }
+.byline { color: var(--ink-soft); margin: 0 0 1.75rem; }
 .open-btn { font-size: 1.05rem; padding: 0.8rem 1.6rem; }
 .reading { width: 100%; }
 .counter { text-align: center; color: var(--ink-soft); letter-spacing: 0.15em; font-size: 0.8rem; margin: 0 0 1.5rem; }
