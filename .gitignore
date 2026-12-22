@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.cert/
+.media/
+.env
+.env.*.local
+.env.local
