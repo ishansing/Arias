@@ -6,6 +6,12 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Biro Script";
+  src: url("../Biro_Script_reduced.otf") format("opentype");
+  font-display: swap;
+}
+
 :root {
   --paper: #faf6ee;
   --sheet: #fffdf7;
@@ -28,7 +34,7 @@ body {
   font-family: var(--sans);
 }
 
-.cover-title, .cover-sender, .paragraph, .byline, .fin { font-family: var(--handwritten); }
+.cover-title, .cover-sender, .byline, .fin { font-family: var(--handwritten); }
 
 .btn {
   font: inherit;
@@ -124,6 +130,7 @@ body {
 .reading { width: 100%; }
 .counter { text-align: center; color: var(--ink-soft); letter-spacing: 0.15em; font-size: 0.8rem; margin: 0 0 1.5rem; }
 .paragraph {
+  font-family: "Biro Script", var(--serif);
   font-size: clamp(2.15rem, 5vw, 3rem);
   line-height: 1.45;
   white-space: pre-wrap;
