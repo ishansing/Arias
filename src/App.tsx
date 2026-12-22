@@ -322,7 +322,6 @@ function Present({ letter }: { letter: Letter }) {
         key={stage}
         onClick={stage >= 0 ? (event) => {
           if (event.target instanceof Element && event.target.closest("button, a")) return;
-          if (window.getSelection()?.toString()) return;
           const { left, width } = event.currentTarget.getBoundingClientRect();
           const position = (event.clientX - left) / width;
           if (position < 1 / 3) prev();
