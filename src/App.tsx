@@ -246,6 +246,9 @@ function Builder() {
 function Present({ letter }: { letter: Letter }) {
   // stage: -1 = cover, 0..n-1 = paragraphs, n = closing screen
   const [stage, setStage] = useState(-1);
+  const presentationRef = useRef<HTMLElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [musicStarted, setMusicStarted] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -253,6 +256,24 @@ function Present({ letter }: { letter: Letter }) {
   const [copied, setCopied] = useState(false);
   const videoId = youtubeId(letter.music);
   const n = letter.paragraphs.length;
+
+  useEffect(() => {
+    const sync = () => setFullscreen(document.fullscreenElement === presentationRef.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const presentation = presentationRef.current;
+    if (!presentation) return;
+    setFullscreenError(false);
+    try {
+      if (document.fullscreenElement === presentation) await document.exitFullscreen();
+      else await presentation.requestFullscreen();
+    } catch {
+      setFullscreenError(true);
+    }
+  };
 
   const next = useCallback(() => setStage((s) => Math.min(s + 1, n)), [n]);
   const prev = useCallback(() => setStage((s) => Math.max(s - 1, -1)), []);
@@ -306,12 +327,17 @@ function Present({ letter }: { letter: Letter }) {
   };
 
   return (
-    <main className="present">
+    <main className="present" ref={presentationRef}>
       <div className="present-bar">
         <a href="#/" className="bar-link">✎ Write your own</a>
         {videoId && musicStarted && !audioFailed && (
           <button type="button" className="bar-link" onClick={toggleMute}>
             {muted ? "Unmute music" : "Mute music"}
+          </button>
+        )}
+        {document.fullscreenEnabled && (
+          <button type="button" className="bar-link" onClick={toggleFullscreen}>
+            {fullscreen ? "Exit full screen" : "Full screen"}
           </button>
         )}
         <button type="button" className="bar-link" onClick={share}>🔗 {copied ? "Copied!" : "Share"}</button>
@@ -373,6 +399,7 @@ function Present({ letter }: { letter: Letter }) {
         />
       )}
       {musicStarted && audioFailed && <p className="hint music-status" role="status">Music unavailable.</p>}
+      {fullscreenError && <p className="hint music-status" role="status">Couldn’t switch full screen mode.</p>}
     </main>
   );
 }
