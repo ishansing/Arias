@@ -149,10 +149,16 @@ body {
 @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 .pager {
-  display: flex; align-items: center; gap: 1rem;
-  width: min(92vw, 42rem); margin: 0 auto; padding: 1rem 0 1.75rem;
+  display: flex; align-items: stretch;
+  width: min(92vw, 42rem); margin: 1rem auto 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--sheet);
 }
-.progress { flex: 1; height: 3px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.pager .btn { border: 0; border-radius: 999px 0 0 999px; }
+.pager .btn:last-child { border-radius: 0 999px 999px 0; }
+.pager .btn:focus-visible { outline-offset: -3px; }
+.progress { flex: 1; align-self: center; height: 3px; background: var(--line); overflow: hidden; }
 .progress span { display: block; height: 100%; background: var(--accent); transition: width 0.35s ease; }
 
 .music-status { text-align: center; }
