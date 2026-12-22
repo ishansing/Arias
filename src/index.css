@@ -13,9 +13,8 @@
 }
 
 @font-face {
-  font-family: "DM Sans";
-  src: url("./assets/fonts/DMSans-VariableFont_opsz,wght.ttf") format("truetype");
-  font-weight: 100 1000;
+  font-family: "Courier Prime";
+  src: url("./assets/fonts/CourierPrime-Regular.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -29,7 +28,7 @@
   --line: #e5dcc9;
   --serif: Georgia, "Times New Roman", serif;
   --handwritten: "Belmonte Ballpoint", var(--serif);
-  --ui-font: "DM Sans", system-ui, sans-serif;
+  --ui-font: "Courier Prime", "Courier New", monospace;
 }
 
 * { box-sizing: border-box; }
