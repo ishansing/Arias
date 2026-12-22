@@ -6,7 +6,7 @@
 
 1. In the builder, write a title, an optional sender, and three paragraphs: a short greeting, a longer middle paragraph, and a sign-off. Add a YouTube track for one pass and leave it blank for another.
 2. Click **Share letter**. Check whether it's clear when the link is ready, then open it in a separate browser window. For a review on another device, use an app URL reachable from that device rather than `localhost`.
-3. Open the cover, read through to the closing screen, go back a paragraph, and toggle mute. Try the reading flow with keyboard only and at a narrow mobile viewport.
+3. Tap the cover to open it. Read through to the closing screen, tap the left side to go back, and toggle mute. Try the reading flow with keyboard only and at a narrow mobile viewport.
 
 ## What to evaluate
 

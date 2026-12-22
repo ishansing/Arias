@@ -317,17 +317,25 @@ function Present({ letter }: { letter: Letter }) {
         <button type="button" className="bar-link" onClick={share}>🔗 {copied ? "Copied!" : "Share"}</button>
       </div>
 
-      <section className="sheet" key={stage}>
+      <section
+        className="sheet"
+        key={stage}
+        onClick={stage >= 0 ? (event) => {
+          if (event.target instanceof Element && event.target.closest("button, a")) return;
+          if (window.getSelection()?.toString()) return;
+          const { left, width } = event.currentTarget.getBoundingClientRect();
+          const position = (event.clientX - left) / width;
+          if (position < 1 / 3) prev();
+          if (position > 2 / 3) next();
+        } : undefined}
+      >
         {stage === -1 ? (
-          <div className="cover fade">
-            <p className="eyebrow">A letter for you</p>
-            <h1>{letter.title || "Untitled letter"}</h1>
-            {letter.author && <p className="byline">from {letter.author}</p>}
-            <button type="button" className="btn primary open-btn" onClick={open}>
-              Open letter{videoId ? " ♪" : ""} →
-            </button>
-            <p className="hint">Use → arrow, space, or the buttons to read</p>
-          </div>
+          <button type="button" className="cover fade" onClick={open}>
+            <span className="cover-kicker">A letter for you</span>
+            <span className="cover-title">{letter.title || "Untitled letter"}</span>
+            {letter.author && <span className="cover-sender">from {letter.author}</span>}
+            <span className="cover-hint">Tap to open{videoId ? " · with music" : ""}</span>
+          </button>
         ) : stage < n ? (
           <div className="reading fade">
             <p className="counter">{stage + 1} / {n}</p>
@@ -345,15 +353,15 @@ function Present({ letter }: { letter: Letter }) {
         )}
       </section>
 
-      <nav className="pager" aria-label="Letter pages">
-        <button type="button" className="btn" onClick={prev} disabled={stage === -1}>← Back</button>
+      {stage >= 0 && <nav className="pager" aria-label="Letter pages">
+        <button type="button" className="btn" onClick={prev}>← Back</button>
         <div className="progress" aria-hidden="true">
-          <span style={{ width: `${Math.max(0, ((stage + 2) / (n + 1)) * 100)}%` }} />
+          <span style={{ width: `${((stage + 1) / (n + 1)) * 100}%` }} />
         </div>
-        <button type="button" className="btn primary" onClick={stage === -1 ? open : next} disabled={stage === n}>
-          {stage === -1 ? "Open →" : "Next →"}
+        <button type="button" className="btn primary" onClick={next} disabled={stage === n}>
+          Next →
         </button>
-      </nav>
+      </nav>}
 
       {videoId && (
         <audio
