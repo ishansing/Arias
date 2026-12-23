@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import bearStamp from "./assets/bear_stamp.jpg";
 import catalogBackground from "./bg.jpg";
 import { decodeLetter, parseParagraphs, youtubeId, type Draft, type Letter } from "./lib";
@@ -308,6 +308,8 @@ function Present({ letter }: { letter: Letter }) {
   // stage: -1 = cover, 0..n-1 = paragraphs, n = closing screen
   const [stage, setStage] = useState(-1);
   const presentationRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+  const previousCard = useRef<DOMRect | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -336,8 +338,38 @@ function Present({ letter }: { letter: Letter }) {
     }
   };
 
-  const next = useCallback(() => setStage((s) => Math.min(s + 1, n)), [n]);
-  const prev = useCallback(() => setStage((s) => Math.max(s - 1, -1)), []);
+  const captureCard = useCallback(() => {
+    const card = sheetRef.current?.querySelector<HTMLElement>(".cover, .reading");
+    if (card) previousCard.current = card.getBoundingClientRect();
+  }, []);
+  const go = useCallback((target: number) => {
+    captureCard();
+    setStage(target);
+  }, [captureCard]);
+  const next = useCallback(() => {
+    captureCard();
+    setStage((s) => Math.min(s + 1, n));
+  }, [captureCard, n]);
+  const prev = useCallback(() => {
+    captureCard();
+    setStage((s) => Math.max(s - 1, -1));
+  }, [captureCard]);
+
+  // Morph the new card from the old card's size/position instead of jumping.
+  useLayoutEffect(() => {
+    const previous = previousCard.current;
+    previousCard.current = null;
+    const card = sheetRef.current?.querySelector<HTMLElement>(".cover, .reading");
+    if (!previous || !card || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dx = previous.left + previous.width / 2 - (rect.left + rect.width / 2);
+    const dy = previous.top + previous.height / 2 - (rect.top + rect.height / 2);
+    card.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${previous.width / rect.width}, ${previous.height / rect.height})` },
+      { transform: "none" },
+    ], { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  }, [stage]);
 
   const playMusic = useCallback(() => {
     const audio = audioRef.current;
@@ -353,10 +385,10 @@ function Present({ letter }: { letter: Letter }) {
   }, []);
 
   const open = useCallback(() => {
-    setStage(0);
+    go(0);
     setMusicStarted(true);
     playMusic();
-  }, [playMusic]);
+  }, [go, playMusic]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -414,6 +446,7 @@ function Present({ letter }: { letter: Letter }) {
 
       <section
         className="sheet"
+        ref={sheetRef}
         key={stage}
         onClick={stage >= 0 ? (event) => {
           if (event.target instanceof Element && event.target.closest("button, a")) return;
@@ -443,7 +476,7 @@ function Present({ letter }: { letter: Letter }) {
             </div>
             <span className="cover-kicker">End of letter</span>
             <div className="closing-actions">
-              <button type="button" onClick={() => setStage(-1)}>Read again</button>
+              <button type="button" onClick={() => go(-1)}>Read again</button>
               <a href="#/">Create your own letter</a>
             </div>
           </div>

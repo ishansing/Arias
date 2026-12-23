@@ -179,14 +179,27 @@ body {
   isolation: isolate;
   background: #e8e2cc;
 }
-.cover {
-  border: 1px solid #bcb39b;
-  box-shadow: 0 3px 14px #23241f33;
+.cover, .reading {
+  border: 1px solid #b3a888;
+  border-radius: 2px 3px 2px 3px / 3px 2px 3px 2px;
+  transform: perspective(900px) rotate(-0.35deg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 253 244 / 0.7),
+    inset 0 -1px 0 rgb(96 84 60 / 0.18),
+    inset 14px 0 22px -14px rgb(112 98 70 / 0.16),
+    inset -14px 0 22px -14px rgb(112 98 70 / 0.16),
+    inset 0 0 22px rgb(112 98 70 / 0.12),
+    0 1px 1px rgb(58 48 32 / 0.28),
+    0 3px 6px rgb(58 48 32 / 0.14),
+    0 16px 32px -12px rgb(58 48 32 / 0.35),
+    18px 26px 34px -14px rgb(58 48 32 / 0.38);
 }
+.cover { transform: perspective(900px) rotate(0.3deg); }
 .present::before {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
+  transform: scale(1.05);
   z-index: -1;
   pointer-events: none;
   background-color: #565957;
@@ -200,10 +213,27 @@ body {
   transition: opacity 850ms ease-in-out;
 }
 .present:has(.cover)::before { opacity: 1; }
-.present.no-bg::before { opacity: 0; }
+.present:has(.reading)::before {
+  opacity: 1;
+  background-image:
+    linear-gradient(to bottom, rgb(25 23 21 / 0.84), rgb(25 23 21 / 0.52) 36%, rgb(25 23 21 / 0.16) 72%, transparent),
+    var(--letter-bg, url("./bg.jpg"));
+  background-size: 100% clamp(9rem, 24vh, 15rem), cover;
+  background-position: top, center;
+  filter: blur(4px);
+}
+.present:has(.reading) .bar-link { color: #fff8e9; }
+.present:has(.reading) .bar-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.present.no-bg::before, .present.no-bg:has(.reading)::before { opacity: 0; }
 .present.no-bg:has(.cover) .bar-link { color: var(--ink-soft); }
 .present.no-bg:has(.cover) .bar-link:hover { color: var(--ink); }
 .present.no-bg .cover { border: 0; box-shadow: none; }
+.present.no-bg:has(.reading) .bar-link { color: var(--ink-soft); }
+.present.no-bg:has(.reading) .bar-link:hover { color: var(--ink); }
+.present.no-bg .reading { border: 0; box-shadow: none; }
 .present:has(.cover) .bar-link { color: #fff8e9; }
 .present:has(.cover) .bar-link:focus-visible {
   outline: 2px solid currentColor;
@@ -222,14 +252,16 @@ body {
   text-align: left;
   cursor: pointer;
 }
-.cover::after, .present::after {
+.cover::after, .reading::after, .present::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0.22;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.46 .82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23756d54' filter='url(%23grain)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background-image:
+    linear-gradient(115deg, rgb(255 255 255 / 0.1), transparent 45%, rgb(90 75 50 / 0.07) 78%, transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.46 .82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23756d54' filter='url(%23grain)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
 }
 .present::after { z-index: -2; }
 .cover:focus-visible { outline: 2px solid #f0eada; outline-offset: 4px; }
@@ -248,7 +280,18 @@ body {
 .cover-kicker { grid-area: note; align-self: start; padding-top: 0.35rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
 .cover-sender { grid-area: sender; font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.1; }
 .cover-hint { grid-area: hint; font-size: 0.75rem; }
-.reading { padding: clamp(1.25rem, 5vw, 2.75rem); }
+.reading {
+  position: relative;
+  isolation: isolate;
+  background-color: #e8e2cc;
+  display: grid;
+  align-items: center;
+  width: min(100%, 46rem);
+  max-width: 46rem;
+  min-height: min(72dvh, 36rem);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  overflow: hidden;
+}
 .present:has(.closing)::before {
   filter: blur(3px);
   clip-path: inset(0);
@@ -323,12 +366,24 @@ body {
 
 .progress {
   width: min(92vw, 42rem); margin: 1rem auto 1.75rem;
-  height: 3px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--line);
+  border: 1px solid rgb(255 248 233 / 0.28);
+  background: rgb(255 248 233 / 0.16);
+  box-shadow: 0 2px 10px rgb(25 23 21 / 0.28), inset 0 1px 2px rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(6px) saturate(1.3);
+  -webkit-backdrop-filter: blur(6px) saturate(1.3);
   overflow: hidden;
 }
-.progress span { display: block; height: 100%; background: var(--accent); transition: width 0.35s ease; }
+.progress span {
+  display: block; height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(to right, #fff8e9, rgb(255 248 233 / 0.72));
+  box-shadow: 0 0 8px rgb(255 248 233 / 0.65);
+  -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+  mask-image: linear-gradient(to right, #000 82%, transparent);
+  transition: width 0.35s ease;
+}
 
 .music-status { text-align: center; }
 
