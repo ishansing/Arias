@@ -3,6 +3,8 @@ export type Letter = {
   author: string;
   music: string; // YouTube URL or video id, "" for none
   paragraphs: string[];
+  background?: string; // "photo" | "none" | uploaded image data URL
+  stamp?: string; // "bear" | "none"
 };
 
 export type Draft = Omit<Letter, "paragraphs"> & { body: string };

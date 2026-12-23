@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import bearStamp from "./assets/bear_stamp.jpg";
+import catalogBackground from "./bg.jpg";
 import { decodeLetter, parseParagraphs, youtubeId, type Draft, type Letter } from "./lib";
 
 const DRAFT_KEY = "letter-draft-v1";
@@ -113,6 +115,7 @@ function Builder() {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+  const [customBg, setCustomBg] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -145,6 +148,20 @@ function Builder() {
   const set = (key: keyof typeof draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setDraft((d) => ({ ...d, [key]: e.target.value }));
 
+  const uploadBg = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("Background must be a PNG, JPEG, or WebP under 5 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => { setCustomBg(String(reader.result)); setError(""); };
+    reader.onerror = () => setError("Couldn't read that background image.");
+    reader.readAsDataURL(file);
+  };
+
   const build = (): Letter | null => {
     if (paragraphs.length === 0) {
       setError("Write at least one paragraph first — separate paragraphs with a blank line.");
@@ -155,7 +172,10 @@ function Builder() {
       return null;
     }
     setError("");
-    return { title: draft.title.trim(), author: draft.author.trim(), music: draft.music.trim(), paragraphs };
+    return {
+      title: draft.title.trim(), author: draft.author.trim(), music: draft.music.trim(), paragraphs,
+      background: customBg || draft.background || "photo", stamp: draft.stamp || "bear",
+    };
   };
 
   const publish = async (open: boolean) => {
@@ -215,6 +235,47 @@ function Builder() {
             {videoId ? "✓ YouTube link recognized. Audio is prepared before the letter is shared." : "⚠ That doesn't look like a YouTube link yet."}
           </p>
         )}
+        <fieldset className="picker">
+          <legend>Background</legend>
+          <div className="picker-options">
+            <label className="picker-option">
+              <input type="radio" name="background" checked={!customBg && (draft.background ?? "photo") === "photo"}
+                onChange={() => { setCustomBg(""); setDraft((d) => ({ ...d, background: "photo" })); }} />
+              <img src={catalogBackground} alt="" /> Catalog photo
+            </label>
+            <label className="picker-option">
+              <input type="radio" name="background" checked={!customBg && draft.background === "none"}
+                onChange={() => { setCustomBg(""); setDraft((d) => ({ ...d, background: "none" })); }} />
+              <span className="picker-none" aria-hidden="true" /> None
+            </label>
+            <label className="picker-option picker-upload">
+              <input type="radio" name="background" checked={!!customBg} readOnly />
+               {customBg
+                ? <img src={customBg} alt="" />
+                : <span className="picker-none" aria-hidden="true">↑</span>}
+              Upload background
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadBg} aria-label="Upload background image" />
+            </label>
+          </div>
+          <p className="hint">PNG, JPEG, or WebP up to 5 MB. It’s saved with the published letter, not kept in your draft.</p>
+        </fieldset>
+
+        <fieldset className="picker">
+          <legend>Stamp</legend>
+          <div className="picker-options">
+            <label className="picker-option">
+              <input type="radio" name="stamp" checked={(draft.stamp ?? "bear") === "bear"}
+                onChange={() => setDraft((d) => ({ ...d, stamp: "bear" }))} />
+              <img src={bearStamp} alt="" /> Bear stamp
+            </label>
+            <label className="picker-option">
+              <input type="radio" name="stamp" checked={draft.stamp === "none"}
+                onChange={() => setDraft((d) => ({ ...d, stamp: "none" }))} />
+              <span className="picker-none" aria-hidden="true" /> None
+            </label>
+          </div>
+        </fieldset>
+
         <label>
           Your letter
           <textarea
@@ -327,20 +388,28 @@ function Present({ letter }: { letter: Letter }) {
   };
 
   return (
-    <main className="present" ref={presentationRef}>
+    <main
+      className={`present${letter.background === "none" ? " no-bg" : ""}`}
+      ref={presentationRef}
+      style={{ "--letter-bg": letter.background === "none" ? "none" : letter.background?.startsWith("data:") ? `url("${letter.background}")` : `url("${catalogBackground}")` } as React.CSSProperties}
+    >
       <div className="present-bar">
-        <a href="#/" className="bar-link">✎ Write your own</a>
+        <a href="#/" className="bar-link">
+          <ToolbarIcon name="edit" label="Write your own" />
+        </a>
         {videoId && musicStarted && !audioFailed && (
           <button type="button" className="bar-link" onClick={toggleMute}>
-            {muted ? "Unmute music" : "Mute music"}
+            <ToolbarIcon name={muted ? "volumeOff" : "volumeUp"} label={muted ? "Unmute music" : "Mute music"} />
           </button>
         )}
         {document.fullscreenEnabled && (
           <button type="button" className="bar-link" onClick={toggleFullscreen}>
-            {fullscreen ? "Exit full screen" : "Full screen"}
+            <ToolbarIcon name={fullscreen ? "fullscreenExit" : "fullscreen"} label={fullscreen ? "Exit full screen" : "Full screen"} />
           </button>
         )}
-        <button type="button" className="bar-link" onClick={share}>🔗 {copied ? "Copied!" : "Share"}</button>
+        <button type="button" className="bar-link" onClick={share}>
+          <ToolbarIcon name={copied ? "check" : "share"} label={copied ? "Link copied" : "Share"} />
+        </button>
       </div>
 
       <section
@@ -356,37 +425,36 @@ function Present({ letter }: { letter: Letter }) {
       >
         {stage === -1 ? (
           <button type="button" className="cover fade" onClick={open}>
-            <span className="cover-kicker">A letter for you</span>
             <span className="cover-title">{letter.title || "Untitled letter"}</span>
+            {letter.stamp !== "none" && <img className="cover-stamp" src={bearStamp} alt="" width="736" height="1104" />}
+            <span className="cover-kicker">A letter for you</span>
             {letter.author && <span className="cover-sender">from {letter.author}</span>}
             <span className="cover-hint">Tap to open{videoId ? " · with music" : ""}</span>
           </button>
         ) : stage < n ? (
           <div className="reading fade">
-            <p className="counter">{stage + 1} / {n}</p>
             <p className="paragraph">{letter.paragraphs[stage]}</p>
           </div>
         ) : (
-          <div className="closing fade">
-            <p className="fin">— fin —</p>
-            {letter.author && <p className="byline">{letter.author}</p>}
-            <div className="actions center">
-              <button type="button" className="btn" onClick={() => setStage(-1)}>↺ Read again</button>
-              <a className="btn primary" href="#/">Create your own letter</a>
+          <div className="cover closing fade">
+            <div className="closing-signature">
+              {letter.author && <span className="signature-prefix">from</span>}
+              <p className="cover-title">{letter.author || "— fin —"}</p>
+            </div>
+            <span className="cover-kicker">End of letter</span>
+            <div className="closing-actions">
+              <button type="button" onClick={() => setStage(-1)}>Read again</button>
+              <a href="#/">Create your own letter</a>
             </div>
           </div>
         )}
       </section>
 
-      {stage >= 0 && <nav className="pager" aria-label="Letter pages">
-        <button type="button" className="btn" onClick={prev}>← Back</button>
-        <div className="progress" aria-hidden="true">
+      {stage >= 0 && (
+        <div className="progress" role="progressbar" aria-label="Reading progress" aria-valuemin={0} aria-valuemax={n + 1} aria-valuenow={stage + 1}>
           <span style={{ width: `${((stage + 1) / (n + 1)) * 100}%` }} />
         </div>
-        <button type="button" className="btn primary" onClick={next} disabled={stage === n}>
-          Next →
-        </button>
-      </nav>}
+      )}
 
       {videoId && (
         <audio
@@ -401,5 +469,27 @@ function Present({ letter }: { letter: Letter }) {
       {musicStarted && audioFailed && <p className="hint music-status" role="status">Music unavailable.</p>}
       {fullscreenError && <p className="hint music-status" role="status">Couldn’t switch full screen mode.</p>}
     </main>
+  );
+}
+
+// Google Material Icons, rendered as SVG so they don't require an icon font.
+const toolbarIcons = {
+  edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a.996.996 0 000-1.41l-2.5-2.5a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.99-1.67z",
+  volumeUp: "M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.23v2.06a7 7 0 010 13.42v2.06a9 9 0 000-17.54z",
+  volumeOff: "M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12a9 9 0 00-7-8.77v2.06A7 7 0 0119 12zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.43.93-2.25 1.19v2.06c1.37-.31 2.62-.95 3.67-1.83L19.73 21 21 19.73 4.27 3zM12 4 9.91 6.09 12 8.18V4z",
+  fullscreen: "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z",
+  fullscreenExit: "M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z",
+  share: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.3 3.3 0 000-1.4l7.05-4.11A3 3 0 1015 5c0 .24.03.47.09.7L8.04 9.81a3 3 0 100 4.38l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1018 16.08z",
+  check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+};
+
+function ToolbarIcon({ name, label }: { name: keyof typeof toolbarIcons; label: string }) {
+  return (
+    <>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d={toolbarIcons[name]} />
+      </svg>
+      <span className="bar-label">{label}</span>
+    </>
   );
 }

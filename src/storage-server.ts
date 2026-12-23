@@ -9,13 +9,13 @@ const letters = database.collection<Letter & { _id: string }>("letters");
 const drafts = database.collection<Draft & { _id: string }>("drafts");
 const uuid = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 
-async function readJson(req: IncomingMessage): Promise<Record<string, unknown> | null> {
+async function readJson(req: IncomingMessage, limit = 128 * 1024): Promise<Record<string, unknown> | null> {
   if (req.headers["content-type"]?.split(";")[0] !== "application/json") return null;
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 128 * 1024) {
+    if (size > limit) {
       req.resume();
       return null;
     }
@@ -47,11 +47,16 @@ export function letterStorage(): Plugin {
           return send(letter ? 200 : 404, letter);
         }
         if (path === "/api/letters" && req.method === "POST") {
-          const value = await readJson(req);
+          const value = await readJson(req, 8_500_000);
           if (!value) return send(400, null);
           const { title, author, music, paragraphs } = value;
+          const { background, stamp } = value;
           const videoId = typeof music === "string" ? youtubeId(music) : null;
+          const validBackground = background === undefined || background === "photo" || background === "none" ||
+            (typeof background === "string" && background.length <= 8_000_000 &&
+              /^data:image\/(?:png|jpe?g|webp);base64,/.test(background));
           if (typeof title !== "string" || typeof author !== "string" || typeof music !== "string" ||
+              !validBackground || (stamp !== undefined && stamp !== "bear" && stamp !== "none") ||
               (music && !videoId) || !Array.isArray(paragraphs) ||
               !paragraphs.length || !paragraphs.every(p => typeof p === "string" && p.trim())) {
             return send(400, null);
@@ -64,7 +69,11 @@ export function letterStorage(): Plugin {
             }
           }
           const _id = randomUUID();
-          await letters.insertOne({ _id, title, author, music, paragraphs });
+          await letters.insertOne({
+            _id, title, author, music, paragraphs,
+            background: background === "none" || typeof background === "string" && background.startsWith("data:") ? background : "photo",
+            stamp: stamp === "none" ? "none" : "bear",
+          });
           return send(201, { id: _id });
         }
         if (path === "/api/draft") {
@@ -80,10 +89,12 @@ export function letterStorage(): Plugin {
           if (req.method === "PUT" && token) {
             const value = await readJson(req);
             if (!value) return send(400, null);
-            const { title, author, music, body } = value;
+            const { title, author, music, body, background, stamp } = value;
             if (typeof title !== "string" || typeof author !== "string" ||
-                typeof music !== "string" || typeof body !== "string") return send(400, null);
-            await drafts.replaceOne({ _id: token }, { title, author, music, body }, { upsert: true });
+                typeof music !== "string" || typeof body !== "string" ||
+                !["photo", "none", undefined].includes(background as string) ||
+                !["bear", "none", undefined].includes(stamp as string)) return send(400, null);
+            await drafts.replaceOne({ _id: token }, { title, author, music, body, background: background === "none" ? "none" : "photo", stamp: stamp === "none" ? "none" : "bear" }, { upsert: true });
             return send(200, null);
           }
         }
