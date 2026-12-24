@@ -1,4 +1,12 @@
 services:
+  app:
+    build: .
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - mongo
   mongo:
     image: mongo:8
     ports:

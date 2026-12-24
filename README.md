@@ -15,6 +15,9 @@ bun test         # unit tests for encoding / YouTube parsing
 bun run build    # production build into dist/
 bun run preview  # serve the build and API locally
 bun run start    # production entry: serve dist/ + API (run bun run build first; PORT/HOST env supported, defaults 5173/127.0.0.1; fails fast if MongoDB is unreachable)
+
+# or everything in Docker (app + MongoDB):
+docker compose up --build   # app on http://127.0.0.1:5173
 ```
 
 The included MongoDB service binds to loopback and saves data in a Docker
