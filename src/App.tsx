@@ -143,7 +143,7 @@ function LegacyRoute({ hash }: { hash: string }) {
 const jsonHeaders = { "Content-Type": "application/json" };
 let draftWrites = Promise.resolve();
 function saveDraft(draft: Draft) {
-  const write = draftWrites.then(async () => {
+  const attempt = async (): Promise<void> => {
     const body = JSON.stringify(draft);
     const response = await fetch("/api/draft", {
       method: "PUT",
@@ -151,7 +151,17 @@ function saveDraft(draft: Draft) {
       body,
       keepalive: new Blob([body]).size < 60_000,
     });
-    if (!response.ok) throw new Error("Draft save failed.");
+    if (!response.ok)
+      throw new Error(`Draft save failed (${response.status}).`);
+  };
+  const write = draftWrites.then(async () => {
+    try {
+      await attempt();
+    } catch {
+      // One retry after a short pause: dev-server restarts are transient.
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await attempt();
+    }
   });
   draftWrites = write.catch(() => {});
   return write;
@@ -225,11 +235,17 @@ function Builder() {
             /* storage may be disabled */
           }
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           setSaving(false);
-          setDraftError("Draft couldn't be saved.");
+          const reason =
+            error instanceof TypeError
+              ? "network error — is the app server running on this origin?"
+              : error instanceof Error
+                ? error.message
+                : "unknown error";
+          setDraftError(`Draft couldn't be saved (${reason})`);
         });
-    }, 350);
+    }, 800);
     return () => window.clearTimeout(timeout);
   }, [draft, loaded]);
 
@@ -714,7 +730,7 @@ function Builder() {
               disabled={busy}
               onClick={() => void publish(false)}
             >
-              🔗 {copied ? "Link copied!" : "Share letter"}
+              {copied ? "Link copied!" : "Share letter"}
             </button>
           </div>
           {link && (

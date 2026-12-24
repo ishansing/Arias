@@ -256,7 +256,7 @@ export function letterStorage(): Plugin {
             );
           }
           if (req.method === "PUT" && token) {
-            if (rateLimited(`${req.socket.remoteAddress}:draft`, 60))
+            if (rateLimited(`${req.socket.remoteAddress}:draft`, 120))
               return send(429, null);
             const value = await readJson(req);
             if (!value) return send(400, null);
@@ -281,8 +281,9 @@ export function letterStorage(): Plugin {
               (stamp !== undefined && !catalogId(stamp)) ||
               (expiresDays !== undefined &&
                 (typeof expiresDays !== "string" ||
-                  !/^\d{1,3}$/.test(expiresDays) ||
-                  Number(expiresDays) > 365))
+                  (expiresDays !== "" &&
+                    (!/^\d{1,3}$/.test(expiresDays) ||
+                      Number(expiresDays) > 365))))
             )
               return send(400, null);
             await drafts.replaceOne(

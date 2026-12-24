@@ -24,7 +24,7 @@ The included MongoDB service binds to loopback and saves data in a Docker
 volume. To use an existing MongoDB server, set `MONGODB_URI` and optionally
 `MONGODB_DATABASE` (defaults to `letter`) before starting the app.
 `GET /api/health` pings MongoDB (200 `{ok:true}` or 503) for readiness checks.
-Publishing is limited to 10 letters/minute per IP and draft saves to 60/minute.
+Publishing is limited to 10 letters/minute per IP and draft saves to 120/minute.
 
 ## How it works
 

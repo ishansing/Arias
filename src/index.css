@@ -24,7 +24,7 @@
   --sheet: #fffdf7;
   --ink: #211b16;
   --ink-soft: #594e41;
-  --accent: #9a3b26;
+  --accent: #272720;
   --accent-ink: #fff8f2;
   --line: #e5dcc9;
   --serif: Georgia, "Times New Roman", serif;
@@ -71,6 +71,28 @@ body {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+}
+.builder .btn {
+  border: 1px solid #b3a888;
+  border-radius: 3px;
+  background: #e8e2cc;
+  color: #272720;
+  box-shadow:
+    inset 0 1px 0 rgb(255 253 244 / 0.7),
+    0 1px 1px rgb(58 48 32 / 0.28),
+    0 3px 6px rgb(58 48 32 / 0.14);
+}
+.builder .btn:hover:not(:disabled) {
+  border-color: #b3a888;
+  box-shadow:
+    inset 0 1px 0 rgb(255 253 244 / 0.8),
+    0 2px 3px rgb(58 48 32 / 0.22),
+    0 6px 12px rgb(58 48 32 / 0.18);
+}
+.builder .btn.primary {
+  background: #272720;
+  border-color: #272720;
+  color: #f6efe0;
 }
 
 .eyebrow {

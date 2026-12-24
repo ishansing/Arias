@@ -157,6 +157,15 @@ describe("drafts", () => {
     ).json();
     expect(loaded.body).toBe("Hello\n\nWorld");
     expect(loaded.background).toBe("alpine-lake");
+
+    // Regression: reloading a saved draft sends expiresDays: "" ("never"),
+    // which must not be rejected.
+    const resaved = await request("/api/draft", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ ...loaded, expiresDays: "" }),
+    });
+    expect(resaved.status).toBe(200);
   });
 });
 
