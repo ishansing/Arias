@@ -13,5 +13,15 @@ try {
 
 const port = Number(process.env.PORT ?? 5173);
 const host = process.env.HOST ?? "127.0.0.1";
-const server = await preview({ preview: { port, host, strictPort: true } });
+const allowedHosts = process.env.ALLOWED_HOSTS?.split(",")
+  .map((entry) => entry.trim())
+  .filter(Boolean);
+const server = await preview({
+  preview: {
+    port,
+    host,
+    strictPort: true,
+    ...(allowedHosts?.length ? { allowedHosts } : {}),
+  },
+});
 server.printUrls();
