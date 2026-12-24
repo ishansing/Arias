@@ -714,10 +714,24 @@ body {
 .cover.fade {
   animation-duration: 850ms;
 }
+button.cover.fade {
+  animation-name: blur-in-cover;
+  animation-duration: 600ms;
+}
 @keyframes blur-in {
   from {
     opacity: 0;
     filter: blur(9px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes blur-in-cover {
+  from {
+    opacity: 0.35;
+    filter: blur(5px);
   }
   to {
     opacity: 1;
