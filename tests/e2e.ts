@@ -25,7 +25,7 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({ ignoreHTTPSErrors: true });
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/#/write`, { waitUntil: "domcontentloaded" });
   await page.getByLabel(/Title/).fill("E2E draft");
   await page.getByLabel(/Your letter/).fill("Typed in the smoke test.");
 

@@ -8,12 +8,13 @@ import {
 } from "react";
 import {
   decodeLetter,
+  encodeLetter,
   parseParagraphs,
   youtubeId,
   type Draft,
   type Letter,
 } from "./lib";
-import { BACKGROUNDS, STAMPS } from "./catalog";
+import { BACKGROUNDS, LANDING_BACKGROUND, STAMPS } from "./catalog";
 const backgroundThumbs = import.meta.glob<string>(
   "./assets/thumbs/backgrounds/*.webp",
   { eager: true, query: "?url", import: "default" },
@@ -83,11 +84,117 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+const SAMPLE_LETTER: Letter = {
+  title: SAMPLE.title,
+  author: SAMPLE.author,
+  music: SAMPLE.music,
+  paragraphs: parseParagraphs(SAMPLE.body),
+};
+
+const LANDING_LEDE =
+  "Slow letters and postcards for the people you still think about. Written with Arias, and sealed to stay.";
+
+function Landing() {
+  const [typed, setTyped] = useState("");
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef<number>(undefined);
+  const hasLetters = useMemo(() => Object.keys(loadMine()).length > 0, []);
+
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+
+  const openEditor = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.button !== 0 ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    e.preventDefault();
+    if (leaving) return;
+    setLeaving(true);
+    leaveTimer.current = window.setTimeout(() => {
+      location.hash = "/write";
+    }, 300);
+  };
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyped(LANDING_LEDE);
+      return;
+    }
+    let index = 0;
+    const timer = window.setInterval(() => {
+      index++;
+      setTyped(LANDING_LEDE.slice(0, index));
+      if (index >= LANDING_LEDE.length) window.clearInterval(timer);
+    }, 32);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <main
+      className={leaving ? "landing leaving" : "landing"}
+      style={
+        {
+          "--landing-bg": `url("${LANDING_BACKGROUND}")`,
+        } as React.CSSProperties
+      }
+    >
+      <header className="landing-header">
+        <a className="landing-wordmark" href="#/">
+          Arias
+        </a>
+        <a className="landing-nav-link" href="#/write" onClick={openEditor}>
+          {hasLetters ? "Your letters" : "Open editor"}
+        </a>
+      </header>
+      <section className="landing-hero" aria-label="Introduction">
+        <div className="landing-inner fade">
+          <h1 className="landing-title">Postcards from the quiet hours.</h1>
+          <p className="landing-lede">
+            <span className="landing-lede-copy">{LANDING_LEDE}</span>
+            <span className="landing-lede-reveal" aria-hidden="true">
+              {typed}
+              {typed.length < LANDING_LEDE.length && (
+                <span className="typing-caret" />
+              )}
+            </span>
+          </p>
+          <div className="landing-actions">
+            <a className="btn primary" href="#/write" onClick={openEditor}>
+              Write with Arias
+            </a>
+            <a
+              className="landing-sample"
+              href={`#/l/${encodeLetter(SAMPLE_LETTER)}`}
+            >
+              Read a sample letter
+            </a>
+          </div>
+          <p className="landing-note">
+            No spam. No algorithms. Just good mail.
+          </p>
+        </div>
+      </section>
+      <footer className="landing-footer">
+        <p>Arias — Crafted for unhurried words.</p>
+        <p>© 2026 Arias.</p>
+      </footer>
+    </main>
+  );
+}
+
 export default function App() {
   const hash = useHashRoute();
   const id = hash.match(/^#\/letter\/([0-9a-f-]{36})$/)?.[1];
   if (id) return <StoredLetter key={id} id={id} />;
-  return <LegacyRoute hash={hash} />;
+  if (hash === "#/write") return <Builder />;
+  if (hash.startsWith("#/l/")) return <LegacyRoute hash={hash} />;
+  return <Landing />;
 }
 
 function StoredLetter({ id }: { id: string }) {
@@ -112,7 +219,7 @@ function StoredLetter({ id }: { id: string }) {
   return (
     <main className="error-page">
       <h1>This letter couldn't be opened.</h1>
-      <a href="#/">Write your own letter</a>
+      <a href="#/write">Write your own letter</a>
     </main>
   );
 }
@@ -129,7 +236,7 @@ function LegacyRoute({ hash }: { hash: string }) {
       <main className="error-page">
         <h1>This letter couldn't be opened.</h1>
         <p>The link may be incomplete or damaged.</p>
-        <a className="btn" href="#/">
+        <a className="btn" href="#/write">
           Write your own letter
         </a>
       </main>
@@ -431,7 +538,24 @@ function Builder() {
   };
 
   return (
-    <main className="builder">
+    <main className="builder fade">
+      <a className="builder-back" href="#/">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Home
+      </a>
       <header className="builder-head">
         <p className="eyebrow">Letter</p>
         <h1>Write a letter worth opening slowly.</h1>
@@ -956,7 +1080,7 @@ function Present({ letter }: { letter: Letter }) {
             : "End of letter"}
       </span>
       <div className="present-bar">
-        <a href="#/" className="bar-link">
+        <a href="#/write" className="bar-link">
           <ToolbarIcon name="edit" label="Write your own" />
         </a>
         {videoId && musicStarted && !audioFailed && (
@@ -1041,7 +1165,7 @@ function Present({ letter }: { letter: Letter }) {
               <button type="button" onClick={() => go(-1)}>
                 Read again
               </button>
-              <a href="#/">Create your own letter</a>
+              <a href="#/write">Create your own letter</a>
             </div>
           </div>
         )}

@@ -37,7 +37,7 @@ try {
     ignoreHTTPSErrors: true,
   });
   const page = await desktop.newPage();
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/#/write`, { waitUntil: "domcontentloaded" });
   await page.locator(".catalog-trigger").first().waitFor();
   await page.screenshot({ path: `${out}/desktop-builder.png`, fullPage: true });
 
@@ -98,7 +98,7 @@ try {
     ignoreHTTPSErrors: true,
   });
   const mpage = await mobile.newPage();
-  await mpage.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await mpage.goto(`${base}/#/write`, { waitUntil: "domcontentloaded" });
   await mpage.locator(".catalog-trigger").first().waitFor();
   await mpage.screenshot({ path: `${out}/mobile-builder.png`, fullPage: true });
   report.mobileBuilderOverflowX = await mpage.evaluate(

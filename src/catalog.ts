@@ -14,6 +14,7 @@ import riversideVillage from "./assets/backgrounds/riverside-village.jpg";
 import stormyWilderness from "./assets/backgrounds/stormy-wilderness.jpg";
 import nightFort from "./assets/backgrounds/night-fort.jpg";
 import castleRiver from "./assets/backgrounds/castle-river.jpg";
+import forestGrotto from "./assets/backgrounds/forest-grotto.jpg";
 import bearStamp from "./assets/stamps/bear-stamp.jpg";
 import goldenRetriever from "./assets/stamps/golden-retriever.jpg";
 import otter from "./assets/stamps/otter.jpg";
@@ -66,7 +67,10 @@ export const BACKGROUNDS = [
   },
   { id: "night-fort", label: "Night fort", src: nightFort },
   { id: "castle-river", label: "Castle river", src: castleRiver },
+  { id: "forest-grotto", label: "Forest grotto", src: forestGrotto },
 ];
+
+export const LANDING_BACKGROUND = stormyBisonStream;
 
 export const STAMPS = [
   { id: "bear-stamp", label: "Bear", src: bearStamp },
