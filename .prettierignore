@@ -1,0 +1,6 @@
+dist/
+node_modules/
+.media/
+.cert/
+src/assets/
+bun.lock

@@ -14,11 +14,14 @@ bun run dev      # http://localhost:5173, or https://localhost:5173 with a local
 bun test         # unit tests for encoding / YouTube parsing
 bun run build    # production build into dist/
 bun run preview  # serve the build and API locally
+bun run start    # production entry: serve dist/ + API (run bun run build first; PORT/HOST env supported, defaults 5173/127.0.0.1; fails fast if MongoDB is unreachable)
 ```
 
 The included MongoDB service binds to loopback and saves data in a Docker
 volume. To use an existing MongoDB server, set `MONGODB_URI` and optionally
 `MONGODB_DATABASE` (defaults to `letter`) before starting the app.
+`GET /api/health` pings MongoDB (200 `{ok:true}` or 503) for readiness checks.
+Publishing is limited to 10 letters/minute per IP and draft saves to 60/minute.
 
 ## How it works
 
@@ -39,6 +42,8 @@ volume. To use an existing MongoDB server, set `MONGODB_URI` and optionally
 `bun install` fetches the pinned, checksum-verified `yt-dlp` binary into
 `.media/` and installs FFmpeg through `ffmpeg-static`. The bundled installer
 currently targets Linux x64. Neither program needs to be installed globally.
+If the download fails (e.g. offline), install still succeeds with a warning;
+set `YTDLP_PATH` to an existing `yt-dlp` binary to enable audio extraction.
 
 Extracted MP3s are stored in MongoDB and reused on subsequent plays. Preparation
 is limited to non-live videos up to 10 minutes. Static hosting of `dist/`
@@ -50,6 +55,18 @@ HTTPS is optional for local audio playback. To enable it, use a locally trusted 
 `localhost` or `127.0.0.1`. Save the certificate as `.cert/cert.pem` and the
 key as `.cert/key.pem`, then restart Vite. The local certificate files are
 ignored by Git. Drafts are stored separately for HTTP and HTTPS.
+
+## Backups
+
+Letters, drafts, and extracted audio all live in MongoDB. With the compose
+setup, back up the volume's database with:
+
+```sh
+docker compose exec mongo mongodump --db letter --archive | gzip > letter-backup-$(date +%F).gz
+```
+
+Restore with `mongorestore --archive --drop` inside the mongo container,
+feeding the decompressed archive on stdin.
 
 ## Structure
 

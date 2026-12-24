@@ -10,13 +10,13 @@
 
 ## What to evaluate
 
-| Moment | Question |
-| --- | --- |
-| Writing | Can a first-time author tell how blank lines become pages and what **Create letter** and **Share letter** each do? |
-| Sharing | Is the wait for music preparation understandable? Is it obvious where to find the finished link? |
-| Opening | Do the title, sender, and open action establish the right mood? Does the music entrance feel expected? |
+| Moment  | Question                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Writing | Can a first-time author tell how blank lines become pages and what **Create letter** and **Share letter** each do?                    |
+| Sharing | Is the wait for music preparation understandable? Is it obvious where to find the finished link?                                      |
+| Opening | Do the title, sender, and open action establish the right mood? Does the music entrance feel expected?                                |
 | Reading | Are short and long paragraphs comfortable to read? Are progress, navigation, and mute easy to find without distracting from the text? |
-| Closing | Does the ending feel intentional? Is rereading easy? |
+| Closing | Does the ending feel intentional? Is rereading easy?                                                                                  |
 
 Check legibility, keyboard focus, and reduced motion alongside visual taste. Record the screen, the behavior observed, and whether the finding blocks the flow or is a polish issue.
 

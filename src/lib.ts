@@ -3,14 +3,23 @@ export type Letter = {
   author: string;
   music: string; // YouTube URL or video id, "" for none
   paragraphs: string[];
-  background?: string; // "photo" | "none" | uploaded image data URL
-  stamp?: string; // "bear" | "none"
+  background?: string; // catalog id | "none" | uploaded image data URL
+  stamp?: string; // catalog id | "none"
+  expiresAt?: string;
+  views?: number;
+  tokenHash?: string; // server-side only; never sent to clients
 };
 
-export type Draft = Omit<Letter, "paragraphs"> & { body: string };
+export type Draft = Omit<Letter, "paragraphs" | "tokenHash" | "views"> & {
+  body: string;
+  expiresDays?: string;
+};
 
 export function parseParagraphs(body: string): string[] {
-  return body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return body
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 }
 
 export function youtubeId(input: string): string | null {
